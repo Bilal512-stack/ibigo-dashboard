@@ -108,6 +108,41 @@ export interface Mission {
   rating?: number;
 }
 
+export type MatchingStatus = "Acceptée" | "En transit" | "Livrée" | "Annulée";
+
+export interface MatchingStep {
+  label: string;
+  date: string;
+  detail: string;
+  done: boolean;
+}
+
+export interface MatchingRecord {
+  id: string;
+  timestamp: number;
+  acceptedAt: string;
+  cargoId: string;
+  cargoLabel: string;
+  origin: string;
+  destination: string;
+  distance: string;
+  shipperName: string;
+  shipperCompany: string;
+  shipperCountry: CountryCode;
+  shipperPhone: string;
+  carrierName: string;
+  carrierCompany: string;
+  carrierCountry: CountryCode;
+  carrierPhone: string;
+  truckPlate: string;
+  truckType: string;
+  tokensCharged: number;
+  agreedPriceFcfa: number;
+  status: MatchingStatus;
+  statusTone: StatusTone;
+  timeline: MatchingStep[];
+}
+
 export type PaymentOperator = "Orange Money" | "MTN MoMo" | "Airtel Money" | "Moov Money";
 
 export type PaymentStatus = "Réussi" | "En attente" | "Échoué";

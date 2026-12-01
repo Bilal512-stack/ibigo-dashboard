@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import type { ReactNode } from "react";
 import type { StatusTone } from "@/types";
 
@@ -16,6 +16,10 @@ interface StatCardProps {
   /** Série de points tracée en mini-courbe sous la valeur. */
   sparkline?: number[];
   sparkColor?: string;
+  /** Action optionnelle affichée en haut à droite (ex: bouton Osmose). */
+  headerAction?: ReactNode;
+  /** Contenu dépliable affiché sous le pied de carte lorsqu'il est fourni. */
+  expandedContent?: ReactNode;
 }
 
 const ICONS: Record<string, { className: string; path: ReactNode }> = {
@@ -125,7 +129,7 @@ function Sparkline({ points, color }: { points: number[]; color: string }) {
   );
 }
 
-export function StatCard({ label, value, delta, tone = "neutral", icon, subtext, extraRight, progressPercent, sparkline, sparkColor = "var(--accent)" }: StatCardProps) {
+export function StatCard({ label, value, delta, tone = "neutral", icon, subtext, extraRight, progressPercent, sparkline, sparkColor = "var(--accent)", headerAction, expandedContent }: StatCardProps) {
   const iconConfig = icon ? ICONS[icon] : undefined;
 
   return (
@@ -137,15 +141,18 @@ export function StatCard({ label, value, delta, tone = "neutral", icon, subtext,
       className="bg-surface border border-line rounded-card p-5 shadow-card flex flex-col justify-between transition-colors hover:border-faint/60"
     >
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold text-muted uppercase tracking-wider">{label}</span>
-          {iconConfig && (
-            <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconConfig.className}`}>
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                {iconConfig.path}
-              </svg>
-            </span>
-          )}
+          <div className="flex items-center gap-1.5">
+            {iconConfig && (
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${iconConfig.className}`}>
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  {iconConfig.path}
+                </svg>
+              </span>
+            )}
+            {headerAction}
+          </div>
         </div>
 
         <div className="my-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -177,6 +184,22 @@ export function StatCard({ label, value, delta, tone = "neutral", icon, subtext,
           {extraRight && <span className="font-bold text-ink shrink-0 ml-1">{extraRight}</span>}
         </div>
       </div>
+
+      <AnimatePresence initial={false}>
+        {expandedContent && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <div className="mt-3 pt-3 border-t border-line-subtle text-xs">
+              {expandedContent}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

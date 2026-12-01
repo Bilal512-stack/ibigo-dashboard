@@ -1,6 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
+import { OsmoseExpandButton } from "@/components/ui/OsmoseExpandButton";
 import type { RankedTotal, WeekTotal } from "@/lib/finance";
 import { formatCompactFcfa, formatFcfa, formatNumber, formatShortDate } from "@/lib/format";
 
@@ -67,6 +69,7 @@ function Kpi({ label, value, tone }: { label: string; value: string; tone?: "up"
 export function WeeklyRevenueChart({ weeks, className }: { weeks: WeekTotal[]; className: string }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setReady(true));
@@ -86,7 +89,18 @@ export function WeeklyRevenueChart({ weeks, className }: { weeks: WeekTotal[]; c
   const trend = previous > 0 ? ((recent - previous) / previous) * 100 : null;
 
   return (
-    <ChartCard title="Encaissements par semaine" subtitle="Paiements réussis, en FCFA" className={className}>
+    <ChartCard
+      title="Encaissements par semaine"
+      subtitle="Paiements réussis, en FCFA"
+      className={className}
+      aside={
+        <OsmoseExpandButton
+          expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+          label="Détails des encaissements par semaine"
+        />
+      }
+    >
       <div className="mb-6 grid grid-cols-3 gap-2.5">
         <Kpi label="Total" value={`${formatCompactFcfa(total)} F`} />
         <Kpi label="Moyenne / sem." value={`${formatCompactFcfa(average)} F`} />
@@ -184,6 +198,35 @@ export function WeeklyRevenueChart({ weeks, className }: { weeks: WeekTotal[]; c
           <span className="w-4 border-t-2 border-dotted border-ink/40" /> Moyenne
         </span>
       </div>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 pt-4 border-t border-line-subtle">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted mb-2">
+                Détail hebdomadaire ({weeks.length} semaine{weeks.length > 1 ? "s" : ""})
+              </p>
+              <div className="max-h-52 overflow-y-auto divide-y divide-line-subtle text-xs">
+                {[...weeks].reverse().map((w) => (
+                  <div key={w.start} className="flex items-center justify-between py-2 gap-3">
+                    <span className="text-muted">Semaine du {formatShortDate(w.start)}</span>
+                    <div className="flex items-center gap-3 tabular-nums">
+                      <span className="text-[11px] text-faint">{formatNumber(w.count)} tx</span>
+                      <span className="font-bold text-ink">{formatFcfa(w.amountFcfa)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ChartCard>
   );
 }
@@ -222,6 +265,7 @@ export function PolarFlowsChart({
   const [hovered, setHovered] = useState<number | null>(null);
   const [metric, setMetric] = useState<PolarMetric>("revenue");
   const [mode, setMode] = useState<PolarMode>("operator");
+  const [expanded, setExpanded] = useState(false);
 
   const items = mode === "operator" ? operators : services;
   const tint = POLAR_TINTS[mode][metric];
@@ -314,6 +358,11 @@ export function PolarFlowsChart({
             setMode,
             (value) => POLAR_TINTS[value][metric],
           )}
+          <OsmoseExpandButton
+            expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+            label="Détails des flux financiers"
+          />
         </div>
       }
     >
@@ -452,6 +501,43 @@ export function PolarFlowsChart({
           </ul>
         </div>
       )}
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 pt-4 border-t border-line-subtle">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted mb-2">
+                Tableau détaillé ({mode === "operator" ? "Opérateurs" : "Packs / Services"})
+              </p>
+              {sectors.length === 0 ? (
+                <p className="text-xs text-muted">Aucune donnée sur cette période.</p>
+              ) : (
+                <div className="divide-y divide-line-subtle text-xs">
+                  {sectors.map((s) => (
+                    <div key={s.label} className="flex items-center justify-between py-2 gap-3">
+                      <span className="flex items-center gap-2 font-semibold text-ink truncate">
+                        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+                        {s.label}
+                      </span>
+                      <div className="flex items-center gap-3 tabular-nums shrink-0">
+                        <span className="text-[11px] text-muted">{formatNumber(s.count)} paiements</span>
+                        <span className="font-bold text-ink">{formatFcfa(s.amountFcfa)}</span>
+                        <span className="text-[11px] font-semibold text-faint">{s.share} %</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </ChartCard>
   );
 }
