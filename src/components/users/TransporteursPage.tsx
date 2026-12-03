@@ -10,6 +10,7 @@ import { useCarriers } from "@/lib/carrier-store";
 import { VERIFICATION_META } from "@/lib/constants";
 import { formatPercent } from "@/lib/format";
 import type { Carrier, VerificationStatus } from "@/types";
+import { UserDetailsDialog } from "@/components/users/UserDetailsDialog";
 
 type Tab = "all" | "pending" | "verified" | "blocked";
 
@@ -58,6 +59,7 @@ export function TransporteursPage() {
   const [tab, setTab] = useState<Tab>("pending");
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("all");
+  const [selectedCarrier, setSelectedCarrier] = useState<Carrier | null>(null);
 
   const countFor = (statuses: VerificationStatus[]) =>
     carriers.filter((carrier) => statuses.includes(carrier.verification)).length;
@@ -109,7 +111,14 @@ export function TransporteursPage() {
             <article key={carrier.id} className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
               <div className="flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0">
-                  <IdentityCell initials={carrier.initials} name={carrier.name} company={carrier.company} />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCarrier(carrier)}
+                    aria-label={`Voir la fiche de ${carrier.name}`}
+                    className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <IdentityCell initials={carrier.initials} name={carrier.name} company={carrier.company} />
+                  </button>
                 </div>
                 <div className="shrink-0 text-right">
                   <StatusPill label={meta.label} tone={meta.tone} size="sm" />
@@ -180,7 +189,14 @@ export function TransporteursPage() {
                 return (
                   <tr key={carrier.id} className="hover:bg-sand/70 transition-colors">
                     <td className="py-4 px-5">
-                      <IdentityCell initials={carrier.initials} name={carrier.name} company={carrier.company} />
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCarrier(carrier)}
+                        aria-label={`Voir la fiche de ${carrier.name}`}
+                        className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        <IdentityCell initials={carrier.initials} name={carrier.name} company={carrier.company} />
+                      </button>
                     </td>
                     <td className="py-4 px-5 whitespace-nowrap">
                       <ContactCell flag={carrier.countryFlag} phone={carrier.phone} location={carrier.countryLabel} />
@@ -230,6 +246,13 @@ export function TransporteursPage() {
           {rows.length} sur {carriers.length} fiches affichées
         </p>
       </div>
+
+      {selectedCarrier && (
+        <UserDetailsDialog
+          actor={{ type: "carrier", user: selectedCarrier }}
+          onClose={() => setSelectedCarrier(null)}
+        />
+      )}
     </>
   );
 }

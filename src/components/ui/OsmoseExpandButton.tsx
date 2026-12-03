@@ -1,8 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-
-/** Bouton sombre avec traits blancs et flèche (style Osmose) pour déplier les détails d'une rubrique. */
+/** Petite flèche pour déplier les détails d'une rubrique. */
 export function OsmoseExpandButton({
   expanded,
   onClick,
@@ -19,28 +17,18 @@ export function OsmoseExpandButton({
       aria-expanded={expanded}
       aria-label={label}
       title={label}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-dark-card px-2 py-1.5 text-white transition-opacity hover:opacity-90 active:scale-95 shrink-0"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-sand hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
-      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-        <line x1="8" y1="6" x2="21" y2="6" />
-        <line x1="8" y1="12" x2="21" y2="12" />
-        <line x1="8" y1="18" x2="21" y2="18" />
-        <circle cx="4" cy="6" r="1" fill="currentColor" />
-        <circle cx="4" cy="12" r="1" fill="currentColor" />
-        <circle cx="4" cy="18" r="1" fill="currentColor" />
-      </svg>
-      <motion.svg
-        animate={{ rotate: expanded ? 180 : 0 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
-        className="w-3 h-3"
+      <svg
+        className={`h-4 w-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.5"
+        strokeWidth="2"
         aria-hidden="true"
       >
         <polyline points="6 9 12 15 18 9" />
-      </motion.svg>
+      </svg>
     </button>
   );
 }
