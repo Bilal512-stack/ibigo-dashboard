@@ -103,9 +103,21 @@ export interface Mission {
   agreedDate: string;
   closedDate: string;
   tokensUsed: number;
-  status: "Livrée" | "Avis en attente" | "Rompue";
+  status: "En cours" | "Livrée" | "Avis en attente" | "Rompue";
   statusTone: StatusTone;
   rating?: number;
+}
+
+export interface Review {
+  id: string;
+  missionId: string;
+  timestamp: string;
+  shipper: string;
+  carrier: string;
+  origin: string;
+  destination: string;
+  score: number;
+  comment: string;
 }
 
 export type MatchingStatus = "Acceptée" | "En transit" | "Livrée" | "Annulée";

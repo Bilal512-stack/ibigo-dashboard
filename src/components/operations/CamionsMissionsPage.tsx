@@ -25,7 +25,7 @@ const PERIODS: { value: Period; label: string }[] = [
 ];
 
 const DAY_MS = 86_400_000;
-const statuses: Mission["status"][] = ["Livrée", "Avis en attente", "Rompue"];
+const statuses: Mission["status"][] = ["En cours", "Livrée", "Avis en attente", "Rompue"];
 
 export function CamionsMissionsPage() {
   const [period, setPeriod] = useState<Period>("all");

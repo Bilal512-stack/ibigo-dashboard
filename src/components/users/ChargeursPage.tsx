@@ -7,10 +7,13 @@ import { HeaderChip, PageHeader } from "@/components/ui/PageHeader";
 import { formatNumber } from "@/lib/format";
 import { countryTotals } from "@/lib/mock-data/overview";
 import { shippers } from "@/lib/mock-data/users";
+import { UserDetailsDialog } from "@/components/users/UserDetailsDialog";
+import type { Shipper } from "@/types";
 
 export function ChargeursPage() {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("all");
+  const [selectedShipper, setSelectedShipper] = useState<Shipper | null>(null);
 
   const rows = shippers.filter(
     (shipper) =>
@@ -42,7 +45,14 @@ export function ChargeursPage() {
           <article key={shipper.id} className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
             <div className="flex items-start justify-between gap-3 p-4">
               <div className="min-w-0">
-                <IdentityCell initials={shipper.initials} name={shipper.name} company={shipper.company} />
+                <button
+                  type="button"
+                  onClick={() => setSelectedShipper(shipper)}
+                  aria-label={`Voir la fiche de ${shipper.name}`}
+                  className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <IdentityCell initials={shipper.initials} name={shipper.name} company={shipper.company} />
+                </button>
               </div>
               <span className="shrink-0 rounded-full border border-line bg-sand px-2.5 py-0.5 text-[10px] font-bold text-ink">{shipper.segment}</span>
             </div>
@@ -94,7 +104,14 @@ export function ChargeursPage() {
               {rows.map((shipper) => (
                 <tr key={shipper.id} className="hover:bg-sand/70 transition-colors">
                   <td className="py-4 px-5">
-                    <IdentityCell initials={shipper.initials} name={shipper.name} company={shipper.company} />
+                    <button
+                      type="button"
+                      onClick={() => setSelectedShipper(shipper)}
+                      aria-label={`Voir la fiche de ${shipper.name}`}
+                      className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <IdentityCell initials={shipper.initials} name={shipper.name} company={shipper.company} />
+                    </button>
                   </td>
                   <td className="py-4 px-5 whitespace-nowrap">
                     <ContactCell flag={shipper.countryFlag} phone={shipper.phone} location={shipper.countryLabel} />
@@ -118,6 +135,13 @@ export function ChargeursPage() {
           {rows.length} sur {shippers.length} fiches affichées
         </p>
       </div>
+
+      {selectedShipper && (
+        <UserDetailsDialog
+          actor={{ type: "shipper", user: selectedShipper }}
+          onClose={() => setSelectedShipper(null)}
+        />
+      )}
     </>
   );
 }

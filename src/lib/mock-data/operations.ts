@@ -186,6 +186,20 @@ export const truckAnnouncements: Announcement[] = [
 
 export const missions: Mission[] = [
   {
+    id: "#MISSION-9134",
+    timestamp: PAYMENTS_NOW - HOUR_MS,
+    cargo: "12T Matériaux de construction",
+    carrier: "Jean-Paul Ndoum",
+    shipper: "Centrafrique Construction",
+    origin: "Bangui",
+    destination: "Bossangoa",
+    agreedDate: "Aujourd'hui",
+    closedDate: "En cours",
+    tokensUsed: 2,
+    status: "En cours",
+    statusTone: "info",
+  },
+  {
     id: "#MISSION-9120",
     timestamp: PAYMENTS_NOW - 3 * HOUR_MS,
     cargo: "25T Ciment CPJ-35",
